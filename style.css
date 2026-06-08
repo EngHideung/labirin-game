@@ -1,0 +1,512 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@400;700;900&display=swap');
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+:root{
+  --accent:#00ffcc;
+  --accent2:#8866ff;
+  --wall1:#1a2a40;
+  --wall2:#0d1825;
+  --floor:#0d1520;
+  --floor-grid:#0f2035;
+  --wall-top:#1e3050;
+}
+
+.theme-1{--accent:#00ffcc;--accent2:#8866ff;--wall1:#1a2a40;--wall2:#0d1825;--floor:#0d1520;--floor-grid:#0f2035;--wall-top:#1e3050;}
+.theme-2{--accent:#ff6b35;--accent2:#ffcc00;--wall1:#2a1a10;--wall2:#1a0d08;--floor:#201008;--floor-grid:#2a1510;--wall-top:#3a2010;}
+.theme-3{--accent:#aa44ff;--accent2:#ff44aa;--wall1:#2a1040;--wall2:#1a0828;--floor:#150820;--floor-grid:#200f35;--wall-top:#301050;}
+.theme-4{--accent:#44ffaa;--accent2:#00ccff;--wall1:#0a2a20;--wall2:#061a14;--floor:#061510;--floor-grid:#0a2018;--wall-top:#103028;}
+.theme-5{--accent:#ff4466;--accent2:#ff8844;--wall1:#2a1020;--wall2:#1a0815;--floor:#150810;--floor-grid:#200f18;--wall-top:#301020;}
+.theme-6{--accent:#00ccff;--accent2:#44ffff;--wall1:#0a1a2a;--wall2:#06101a;--floor:#061015;--floor-grid:#0a1820;--wall-top:#102030;}
+.theme-7{--accent:#ffcc00;--accent2:#ff6600;--wall1:#2a2010;--wall2:#1a1508;--floor:#151008;--floor-grid:#201810;--wall-top:#302010;}
+
+body{
+  background:#0a0a0f;
+  overflow:hidden;
+}
+
+#game-root{
+  width:100%;
+  height:100vh;
+  background:#0a0a0f;
+  font-family:'Orbitron',monospace;
+  color:#fff;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
+  transition:background .6s;
+}
+
+#game-root::after{
+  content:'';
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:9999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.06) 2px,rgba(0,0,0,0.06) 4px);
+}
+
+.screen{
+  display:none;
+  width:100%;
+  max-width:700px;
+  flex-direction:column;
+  align-items:center;
+  gap:.8rem;
+  padding:.8rem;
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  z-index: 10;
+}
+
+.screen.active{display:flex;}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translate(-50%,-45%)}
+  to{opacity:1;transform:translate(-50%,-50%)}
+}
+@keyframes fadeDown{
+  from{opacity:1;transform:translate(-50%,-50%)}
+  to{opacity:0;transform:translate(-50%,-55%)}
+}
+
+.screen.anim-in{animation:fadeUp .3s ease forwards}
+.screen.anim-out{animation:fadeDown .25s ease forwards}
+
+.game-title{
+  font-family:'Press Start 2P',monospace;
+  font-size:clamp(16px,4vw,30px);
+  color:var(--accent);
+  text-shadow:0 0 20px var(--accent),0 0 40px color-mix(in srgb,var(--accent) 40%,transparent);
+  letter-spacing:4px;
+  text-align:center;
+  line-height:1.5;
+  transition:color .6s,text-shadow .6s;
+}
+
+.subtitle{
+  font-size:10px;
+  color:#88aacc;
+  letter-spacing:2px;
+  text-align:center;
+}
+
+/* Sizing Utama Tombol Menu (Seragam) */
+.btn{
+  font-family:'Press Start 2P',monospace;
+  font-size:10px;
+  padding:12px 24px;
+  border:2px solid var(--accent);
+  background:transparent;
+  color:var(--accent);
+  cursor:pointer;
+  letter-spacing:2px;
+  transition:all .2s;
+  text-transform:uppercase;
+  width: 100%;
+  max-width: 280px;
+  text-align: center;
+}
+
+.btn:hover{
+  background:color-mix(in srgb,var(--accent) 10%,transparent);
+  box-shadow:0 0 18px color-mix(in srgb,var(--accent) 35%,transparent);
+  transform:scale(1.04);
+}
+
+.btn.danger{border-color:#ff4466;color:#ff4466}
+.btn.danger:hover{background:#ff446215;box-shadow:0 0 18px #ff446255}
+
+/* Ukuran Teks Tombol Sekunder Diperbesar */
+.btn.secondary{
+  border-color:var(--accent2);
+  color:var(--accent2);
+  font-size:10px;
+}
+.btn.secondary:hover{
+  background:color-mix(in srgb,var(--accent2) 10%,transparent);
+  box-shadow:0 0 18px color-mix(in srgb,var(--accent2) 35%,transparent);
+}
+
+/* Panel Panduan Berjalan (Teks Diperbesar & Renggang) */
+.guide-panel {
+  width: 100%;
+  max-width: 580px;
+  max-height: 55vh;
+  border: 1px solid #223;
+  background: #0d0d15;
+  padding: 20px;
+  overflow-y: auto;
+}
+.guide-section {
+  margin-bottom: 22px;
+}
+.guide-sec-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+.guide-panel p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: #ccc;
+  margin-bottom: 8px;
+}
+
+.hud{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  width:100%;
+  max-width:700px;
+  padding:0 .4rem;
+  flex-wrap:wrap;
+  gap:5px;
+}
+
+.hud-item{font-size:9px;color:#88aacc;letter-spacing:1px}
+.hud-val{color:var(--accent);font-weight:700;transition:color .6s}
+.hud-right{display:flex;gap:8px;align-items:center}
+#hud-lives{font-size:12px;letter-spacing:1px}
+#stars-hud{font-size:11px;letter-spacing:1px;color:#ffcc00}
+
+#powerup-hud{
+  font-size:8px;
+  color:#ffcc00;
+  min-width:120px;
+  text-align:left;
+  letter-spacing:1px;
+  display:flex;
+  gap:4px;
+  flex-wrap:wrap;
+}
+
+.step-bar-wrap{width:100%;max-width:700px;height:4px;background:#111;border:1px solid #223}
+.step-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+.timer-bar-wrap{width:100%;max-width:700px;height:5px;background:#111;border:1px solid #330a00;display:none}
+.timer-bar{height:100%;background:linear-gradient(90deg,#00ff88,#ffcc00,#ff4466);transition:width .5s linear}
+
+#canvas-wrap{
+  position:relative;
+  border:2px solid color-mix(in srgb,var(--accent) 27%,transparent);
+  box-shadow:0 0 28px color-mix(in srgb,var(--accent) 12%,transparent);
+  transition:border-color .6s,box-shadow .6s;
+}
+
+canvas{display:block}
+
+.overlay{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:.9rem;
+  background:rgba(10,10,15,0.88);
+  backdrop-filter:blur(5px);
+  z-index:50;
+}
+
+.overlay-title{font-family:'Press Start 2P',monospace;font-size:16px;text-align:center;line-height:1.7}
+
+#pause-overlay{
+  position:absolute;
+  inset:0;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:.9rem;
+  background:rgba(10,10,15,0.92);
+  backdrop-filter:blur(7px);
+  z-index:60;
+}
+
+.hs-panel{width:100%;max-width:480px;border:1px solid #223;background:#0d0d15;padding:12px}
+.hs-title{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--accent);margin-bottom:10px;text-align:center;letter-spacing:2px}
+
+.hs-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:8px;
+  padding:5px 8px;
+  border-bottom:1px solid #1a1a2a;
+  color:#aaa;
+}
+
+.hs-row:last-child{border-bottom:none}
+.hs-rank{color:var(--accent2);width:22px;flex-shrink:0}
+.hs-lvl{color:#ffcc00;flex:1}
+.hs-time{color:#88aacc;width:50px;text-align:right;flex-shrink:0}
+.hs-steps{color:#aaa;width:55px;text-align:right;flex-shrink:0}
+
+@keyframes pulse{to{text-shadow:0 0 30px currentColor}}
+.hs-new{color:#ffcc00!important;animation:pulse 1s infinite alternate}
+.hs-empty{font-size:9px;color:#334;text-align:center;padding:10px}
+.stars-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1;}
+.star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;opacity:.25;animation:twinkle var(--d,3s) infinite alternate}
+
+@keyframes twinkle{to{opacity:.75}}
+
+.lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:300px}
+
+.lang-btn{
+  font-size:10px;
+  padding:10px;
+  border:1px solid #334;
+  background:#111;
+  color:#aaa;
+  cursor:pointer;
+  transition:all .2s;
+  font-family:'Orbitron',monospace;
+}
+
+.lang-btn:hover,.lang-btn.sel{
+  border-color:var(--accent);
+  color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 7%,transparent);
+}
+
+.mode-grid{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+.mode-btn{
+  font-family:'Press Start 2P',monospace;
+  font-size:8px;
+  padding:10px 14px;
+  border:2px solid #334;
+  background:#111;
+  color:#667;
+  cursor:pointer;
+  transition:all .2s;
+  text-align:center;
+  line-height:1.9;
+}
+
+.mode-btn:hover,.mode-btn.sel{
+  border-color:var(--accent);
+  color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 7%,transparent);
+}
+
+.mode-icon{font-size:18px;display:block;margin-bottom:3px}
+
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-5px)}
+  75%{transform:translateX(5px)}
+}
+
+#stars-hud{display:inline-block}
+.do-shake{animation:shake .25s ease}
+
+#level-transition{
+  position:fixed;
+  inset:0;
+  background:#0a0a0f;
+  z-index:9990;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .25s;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+#level-transition.show{opacity:1}
+
+#lt-text{
+  font-family:'Press Start 2P',monospace;
+  font-size:22px;
+  color:var(--accent);
+  text-shadow:0 0 30px var(--accent);
+  opacity:0;
+  transform:scale(.6);
+  transition:all .35s .1s;
+}
+
+#level-transition.show #lt-text{opacity:1;transform:scale(1)}
+.controls-hint{font-size:8px;color:#334;letter-spacing:1px;text-align:center;margin-top:1px}
+
+#dpad{
+  display:none;
+  grid-template-areas:". up ." "left ok right" ". down .";
+  grid-template-columns:52px 52px 52px;
+  grid-template-rows:52px 52px 52px;
+  gap:3px;
+  margin-top:5px;
+  user-select:none;
+  touch-action:none;
+}
+
+@media(pointer:coarse){#dpad{display:grid}}
+
+.dpad-btn{
+  background:#111;
+  border:2px solid #223;
+  color:#445566;
+  font-size:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:6px;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:all .1s;
+}
+
+.dpad-btn:active,.dpad-btn.pressed{
+  background:color-mix(in srgb,var(--accent) 12%,transparent);
+  border-color:var(--accent);
+  color:var(--accent);
+  transform:scale(.91);
+}
+
+#dpad-up{grid-area:up}
+#dpad-down{grid-area:down}
+#dpad-left{grid-area:left}
+#dpad-right{grid-area:right}
+#dpad-ok{grid-area:ok;font-size:7px;font-family:'Press Start 2P',monospace;color:#445}
+
+/* Skill bar */
+#skill-bar{
+  display:flex;
+  gap:5px;
+  align-items:center;
+  width:100%;
+  max-width:700px;
+  padding:2px .4rem;
+  flex-wrap:wrap;
+  min-height:48px;
+}
+
+.skill-slot{
+  font-family:'Press Start 2P',monospace;
+  font-size:10px;
+  padding:8px 12px 14px 10px;
+  border:2px solid #334;
+  background:#0d0d15;
+  color:#556;
+  cursor:pointer;
+  transition:all .15s;
+  position:relative;
+  user-select:none;
+  min-width:64px;
+  text-align:center;
+  line-height:1.7;
+  letter-spacing:.5px;
+}
+
+.skill-slot .skill-icon{
+  display:block;
+  font-size:18px;
+  margin-bottom:2px;
+  line-height:1;
+}
+
+.skill-slot .skill-name{
+  display:block;
+  font-size:7px;
+  letter-spacing:.5px;
+}
+
+.skill-slot.ready{border-color:var(--accent);color:var(--accent);cursor:pointer;background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.skill-slot.ready:hover{background:color-mix(in srgb,var(--accent) 15%,transparent);transform:scale(1.07);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 30%,transparent)}
+.skill-slot.active{border-color:#ffcc00;color:#ffcc00;background:#ffcc0015;animation:skillPulse .6s infinite alternate}
+.skill-slot.cooldown{border-color:#223;color:#334;cursor:not-allowed;opacity:.6}
+
+@keyframes skillPulse{to{box-shadow:0 0 14px #ffcc00aa}}
+
+.skill-cd{
+  position:absolute;
+  bottom:3px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:7px;
+  color:#ffcc0099;
+  white-space:nowrap;
+}
+.skill-key{
+  position:absolute;
+  top:3px;
+  right:4px;
+  font-size:6px;
+  color:#88aaccaa;
+}
+
+/* Animasi latar belakang bintang */
+@keyframes bgPulse {
+    from { opacity: 0.7; }
+    to { opacity: 1; }
+}
+
+/* Canvas background animasi menu */
+#menu-bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+/* ── MULTIPLAYER ADJUSTMENTS ───────────────────────────────── */
+.mode-grid {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 500px;
+}
+
+/* Panel HUD Tambahan untuk Player 2 */
+#hud-p2 {
+  border-top: 1px dashed rgba(255, 255, 255, 0.1);
+  padding-top: 4px;
+  margin-top: 2px;
+}
+
+.p1-color { color: #00ffcc !important; }
+.p2-color { color: #ff44aa !important; }
+
+/* Indikator Mode di Menu Atas */
+.mp-toggle-wrap {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  max-width: 280px;
+  margin: 4px 0;
+}
+
+.btn-toggle {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  padding: 8px;
+  background: #111;
+  border: 2px solid #334;
+  color: #667;
+  cursor: pointer;
+  flex: 1;
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.btn-toggle.active {
+  border-color: var(--accent);
+  color: #fff;
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 25%, transparent);
+}

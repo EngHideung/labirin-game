@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MAZE ESCAPE SCI-FI v1 - STAR CHASER EDITION</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div id="game-root" class="theme-1">
+
+    <div class="stars-bg" id="stars"></div>
+    <canvas id="menu-bg-canvas"></canvas>
+
+    <div id="level-transition">
+      <div id="lt-text"></div>
+    </div>
+
+    <div class="screen active" id="screen-menu">
+      <div class="game-title">MAZE<br>ESCAPE</div>
+      <div class="subtitle" id="sub-ver">VERSION 1.0 · SCI-FI EDITION</div>
+      <div style="height:6px"></div>
+
+      <div class="mp-toggle-wrap">
+        <button class="btn-toggle active" id="sp-mode" onclick="setMultiplayer(false)">👤 1 PLAYER</button>
+        <button class="btn-toggle" id="mp-mode" onclick="setMultiplayer(true)">👥 2 PLAYERS</button>
+      </div>
+
+      <div class="mode-grid">
+        <button class="mode-btn sel" id="mode-normal" onclick="selectMode('normal')"><span class="mode-icon">🧭</span>NORMAL</button>
+        <button class="mode-btn" id="mode-time" onclick="selectMode('time')"><span class="mode-icon">⏱️</span>TIME ATTACK</button>
+        <button class="mode-btn" id="mode-fog" onclick="selectMode('fog')"><span class="mode-icon">🌫️</span>FOG OF WAR</button>
+      </div>
+
+      <div style="height:4px"></div>
+
+      <button class="btn secondary" id="btn-continue" style="margin-bottom: 6px; border-color: #ffcc00; color: #ffcc00;">▶ LOAD DATA</button>
+
+      <button class="btn" id="btn-play">▶ MULAI MISI</button>
+      <button class="btn secondary" id="btn-guide">📖 PROTOKOL JELAJAH</button>
+      <button class="btn secondary" id="btn-hs">🏆 CATATAN WAKTU</button>
+      <button class="btn secondary" id="btn-lang">⚙ BAHASA</button>
+      <div class="subtitle" style="color:rgb(253, 253, 253);margin-top:2px;font-size:10px" id="sub-wasd">P1: WASD | P2: ARROW KEYS untuk navigasi</div>
+      <div class="subtitle" style="color:rgb(253, 253, 253);margin-top:2px;font-size:8px" id="keys-hint">P1 Skill: 1-4 | P2 Skill: 5-8 | P=Pause | R=Restart</div>
+      <div class="subtitle" style="color:rgb(253, 253, 253);margin-top:2px;font-size:7px" id="keys-hint">kode dikembangkan oleh engg</div>
+    </div>
+
+    <div class="screen" id="screen-guide">
+      <div class="game-title" style="font-size:15px;margin-bottom:5px" id="guide-title">📖 CARA BERMAIN</div>
+      <div class="guide-panel">
+        <div class="guide-section">
+          <div class="guide-sec-title" id="guide-mission-title">🎯 MISI UTAMA</div>
+          <p id="guide-mission-text">Ekstrak semua Inti Energi (⭐) untuk mengaktifkan Portal Keluar (🔒/★).</p>
+        </div>
+        <div class="guide-section">
+          <div class="guide-sec-title" id="guide-enemy-title">👹 ANCAMAN SIBERNETIK</div>
+          <p id="guide-enemy-normal">• Sentinel (Merah): Patroli rutin. Jika terdeteksi dekat, mengejarmu!</p>
+          <p id="guide-enemy-stalker">• Wraith (Ungu): Entitas hantu yang bisa menembus pembatas labirin!</p>
+        </div>
+        <div class="guide-section">
+          <div class="guide-sec-title" id="guide-trap-title">⚠️ BAHAYA LINGKUNGAN</div>
+          <p id="guide-trap-mud">• Medan Bio-Lumpur (Cokelat): Mengurangi kecepatan 3 detik.</p>
+          <p id="guide-trap-spike">• Ranjau Plasma (🛑): Aktif berkala. Terinjak saat aktif = perisai -1!</p>
+        </div>
+        <div class="guide-section">
+          <div class="guide-sec-title" id="guide-skill-title">🔮 KEMAMPUAN MODUL (1-8 / Klik)</div>
+          <div id="guide-skill-list">
+            <p>• ❄️ CRYOGENIC [1]: Bekukan musuh 5 detik.</p>
+            <p>• ⚡ ION BOOST [2]: Gerak 2x cepat 8 detik.</p>
+            <p>• 🛡️ FORCE SHIELD [3]: Kebal 6 detik.</p>
+            <p>• 💣 GRENADE [4]: Hancurkan musuh radius 3.</p>
+            <p>• 🌀 WARP [5]: Teleport ke titik awal.</p>
+            <p>• 🧲 MAGNET [6]: Tarik inti radius 4.</p>
+            <p>• 🌀 RECALL [7]: Teleport ke portal.</p>
+            <p>• 💥 EMP [8]: Nonaktifkan jebakan radius 4.</p>
+          </div>
+        </div>
+        <div class="guide-section">
+          <div class="guide-sec-title" id="guide-item-title">🕯️ PERLENGKAPAN TAMBAHAN</div>
+          <p id="guide-item-torch">• Obor Plasma (🕯️): Perluas visibilitas 3→6 unit selama 10 detik.</p>
+        </div>
+      </div>
+      <button class="btn" id="btn-guide-back">← KEMBALI</button>
+    </div>
+
+    <div class="screen" id="screen-hs">
+      <div class="game-title" style="font-size:15px" id="hs-screen-title">🏆 CATATAN MISI</div>
+      <div class="hs-panel">
+        <div class="hs-title" id="hs-best-label">MISI TERBAIK</div>
+        <div id="hs-list"></div>
+      </div>
+      <button class="btn danger" id="btn-hs-clear" style="font-size:8px;padding:7px 14px">🗑 WIPE SEMUA</button>
+      <button class="btn" id="btn-hs-back">← KEMBALI</button>
+    </div>
+
+    <div class="screen" id="screen-lang">
+      <div class="game-title" style="font-size:15px" id="lang-title">PILIH BAHASA</div>
+      <div class="lang-grid">
+        <button class="lang-btn sel" data-lang="id">🇮🇩 Indonesia</button>
+        <button class="lang-btn" data-lang="en">🇺🇸 English</button>
+        <button class="lang-btn" data-lang="jp">🇯🇵 日本語</button>
+        <button class="lang-btn" data-lang="kr">🇰🇷 한국어</button>
+      </div>
+      <button class="btn" id="btn-lang-back">← KEMBALI</button>
+    </div>
+
+    <div class="screen" id="screen-game">
+      <div class="hud" style="flex-direction: column; align-items: flex-start;">
+        <div style="display:flex; justify-content:space-between; width:100%; align-items:center; flex-wrap:wrap">
+          <div style="display:flex; gap:8px; align-items:center;">
+            <div class="hud-item"><span class="p1-color" id="p1-label">P1</span> LV: <span class="hud-val" id="hud-level">1</span></div>
+            <div id="hud-lives">❤️❤️❤️</div>
+            <div id="stars-hud">⭐0/0</div>
+            <div id="powerup-hud"></div>
+          </div>
+          <div class="hud-right">
+            <div class="hud-item">⏱ <span class="hud-val" id="hud-time">00:00</span></div>
+            <div class="hud-item">👣 <span class="hud-val" id="hud-steps">0</span></div>
+            <button class="btn" id="btn-pause" style="padding:5px 10px;font-size:8px">⏸</button>
+            <button class="btn danger" id="btn-menu" style="padding:5px 10px;font-size:8px">✕</button>
+          </div>
+        </div>
+
+        <div id="hud-p2" style="display:none; justify-content:span-between; width:100%; align-items:center;">
+          <div style="display:flex; gap:8px; align-items:center;">
+            <div class="hud-item"><span class="p2-color">P2</span> PERISAI:</div>
+            <div id="hud-lives-p2">❤️❤️❤️</div>
+            <div id="powerup-hud-p2" style="font-size:8px; color:#ff44aa; margin-left:5px"></div>
+          </div>
+          <div class="hud-item">👣 P2 STEPS: <span class="hud-val" id="hud-steps-p2">0</span></div>
+        </div>
+      </div>
+      
+      <div class="step-bar-wrap">
+        <div class="step-bar" id="step-bar" style="width:0%"></div>
+      </div>
+      <div class="timer-bar-wrap" id="timer-bar-wrap">
+        <div class="timer-bar" id="timer-bar" style="width:100%"></div>
+      </div>
+
+      <div id="skill-bar"></div>
+
+      <div id="canvas-wrap">
+        <canvas id="maze-canvas"></canvas>
+
+        <div class="overlay" id="win-overlay" style="display:none">
+          <div class="overlay-title" id="win-text" style="color:#ffcc00;text-shadow:0 0 18px #ffcc00;animation:pulse 1s infinite alternate">SEKTOR DIBERSIHKAN!</div>
+          <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--accent)" id="win-sub">⭐ OPTIMAL ⭐</div>
+          <div style="font-family:'Press Start 2P',monospace;font-size:8px;color:#88ff88" id="win-unlock"></div>
+          <div class="hs-panel" id="win-hs-panel" style="max-width:320px;display:none">
+            <div class="hs-title">📊 ANALISIS LOG</div>
+            <div id="win-hs-row"></div>
+          </div>
+          <button class="btn" id="btn-next">SEKTOR BERIKUTNYA →</button>
+        </div>
+
+        <div class="overlay" id="dead-overlay" style="display:none">
+          <div class="overlay-title" style="color:#ff4466;text-shadow:0 0 18px #ff4466" id="dead-title">MISI GAGAL</div>
+          <div style="font-size:9px;color:#88aacc;font-family:'Press Start 2P',monospace;text-align:center" id="dead-reason">Terminasi sistem!</div>
+          <button class="btn" id="btn-retry">↺ COBA LAGI</button>
+          <button class="btn secondary" id="btn-dead-menu">← MENU</button>
+        </div>
+
+        <div id="pause-overlay">
+          <div style="font-family:'Press Start 2P',monospace;font-size:16px;color:var(--accent);text-shadow:0 0 18px var(--accent)" id="pause-title">⏸ SISTEM DIPENDING</div>
+          <button class="btn" id="btn-resume">▶ LANJUT</button>
+          
+          <button class="btn" id="btn-save-manual" style="border-color: #00ff88; color: #00ff88; margin-bottom: 2px;">💾 SAVE MISI</button>
+          
+          <button class="btn secondary" id="btn-restart">↺ RESTART</button>
+          <button class="btn danger" id="btn-pause-menu">← MENU</button>
+        </div>
+      </div>
+
+      <div id="dpad">
+        <button class="dpad-btn" id="dpad-up">▲</button>
+        <button class="dpad-btn" id="dpad-left">◀</button>
+        <button class="dpad-btn" id="dpad-ok">⏸</button>
+        <button class="dpad-btn" id="dpad-right">▶</button>
+        <button class="dpad-btn" id="dpad-down">▼</button>
+      </div>
+      <div class="controls-hint" id="hint-move">WASD/↑↓←→=Navigasi | Awas Medan Bio &amp; Plasma (🛑)!</div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
